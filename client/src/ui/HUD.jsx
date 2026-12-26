@@ -1,6 +1,9 @@
+import { useMemo } from 'react'
+import { isTouchDevice } from '../game/touchInput'
 import { useGameStore } from '../state/store'
 import { sound } from '../audio/sound'
 import Minimap from './Minimap'
+import TouchControls from './TouchControls'
 import { COLORS, secondaryBtn } from './styles'
 
 export default function HUD({
@@ -26,6 +29,7 @@ export default function HUD({
   const muted = useGameStore((s) => s.muted)
   const pauseRace = useGameStore((s) => s.pauseRace)
   const toggleMute = useGameStore((s) => s.toggleMute)
+  const isTouch = useMemo(() => isTouchDevice(), [])
 
   return (
     <>
@@ -179,15 +183,15 @@ export default function HUD({
       <div
         style={{
           position: 'absolute',
-          bottom: 18,
-          right: 18,
-          padding: '11px 15px',
+          bottom: isTouch ? 142 : 18,
+          right: isTouch ? 14 : 18,
+          padding: isTouch ? '8px 11px' : '11px 15px',
           borderRadius: 4,
           background: COLORS.paperSoft,
           border: `2px solid ${COLORS.ink}`,
           boxShadow: `3px 3px 0 ${COLORS.ink}`,
           color: COLORS.ink,
-          minWidth: 245,
+          minWidth: isTouch ? 195 : 245,
           pointerEvents: 'none',
           zIndex: 10,
         }}
@@ -269,29 +273,33 @@ export default function HUD({
         </div>
       </div>
 
-      {/* Bottom-Left: Compact Controls Reminder */}
-      <div
-        style={{
-          position: 'absolute',
-          bottom: 18,
-          left: 16,
-          padding: '7px 12px',
-          borderRadius: 4,
-          background: COLORS.paperSoft,
-          border: `2px solid ${COLORS.ink}`,
-          boxShadow: `2px 2px 0 ${COLORS.ink}`,
-          color: COLORS.ink,
-          fontSize: 11.5,
-          fontWeight: 600,
-          pointerEvents: 'none',
-          zIndex: 10,
-        }}
-      >
-        <strong>W/↑</strong> Gas · <strong>S/↓</strong> Brake ·{' '}
-        <strong>A/D</strong> Steer · <strong>Space</strong> Drift ·{' '}
-        <strong>Shift</strong> Nitro · <strong>Q</strong> Look Back ·{' '}
-        <strong>R</strong> Restart
-      </div>
+      {/* Bottom-Left: Desktop Controls Reminder OR Mobile Touch Controls */}
+      {isTouch ? (
+        <TouchControls />
+      ) : (
+        <div
+          style={{
+            position: 'absolute',
+            bottom: 18,
+            left: 16,
+            padding: '7px 12px',
+            borderRadius: 4,
+            background: COLORS.paperSoft,
+            border: `2px solid ${COLORS.ink}`,
+            boxShadow: `2px 2px 0 ${COLORS.ink}`,
+            color: COLORS.ink,
+            fontSize: 11.5,
+            fontWeight: 600,
+            pointerEvents: 'none',
+            zIndex: 10,
+          }}
+        >
+          <strong>W/↑</strong> Gas · <strong>S/↓</strong> Brake ·{' '}
+          <strong>A/D</strong> Steer · <strong>Space</strong> Drift ·{' '}
+          <strong>Shift</strong> Nitro · <strong>Q</strong> Look Back ·{' '}
+          <strong>R</strong> Restart
+        </div>
+      )}
 
       {/* Drift Charge Pill */}
       <div

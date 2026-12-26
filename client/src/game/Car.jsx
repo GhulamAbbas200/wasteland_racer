@@ -4,6 +4,7 @@ import { sound } from '../audio/sound'
 import { emitCarState, emitRaceFinish } from '../net/socket'
 import { useGameStore } from '../state/store'
 import CarModel from './CarModel'
+import { resetTouchInput, touchInput } from './touchInput'
 import { CORRIDOR_HALF_WIDTH, getTrackProgress } from './trackMath'
 
 const MAX_SPEED = 66 // ~209 km/h on tarmac
@@ -104,6 +105,7 @@ export default function Car({
     keysRef.current.right = false
     keysRef.current.boost = false
     keysRef.current.drift = false
+    resetTouchInput()
   }, [])
 
   const resetCar = useCallback(() => {
@@ -244,8 +246,15 @@ export default function Car({
       car.elapsed += dt
     }
 
+    const inForward = keys.forward || touchInput.forward
+    const inBackward = keys.backward || touchInput.backward
+    const inLeft = keys.left || touchInput.left
+    const inRight = keys.right || touchInput.right
+    const inBoost = keys.boost || touchInput.boost
+    const inDrift = keys.drift || touchInput.drift
+
     // Active nitro boost (requires >= 25% nitro to engage, drains while held)
-    if (isPlaying && keys.boost && car.speed > 5) {
+    if (isPlaying && inBoost && car.speed > 5) {
       if (car.boosting && car.nitro > 0) {
         car.nitro = Math.max(0, car.nitro - BOOST_DRAIN_PER_SEC * dt)
         if (car.nitro <= 0) car.boosting = false
@@ -266,8 +275,8 @@ export default function Car({
         : MAX_SPEED
 
     const prevSpeed = car.speed
-    const isThrottle = isPlaying && (car.boosting || (keys.forward && !keys.backward))
-    const isBraking = isPlaying && keys.backward && !keys.forward
+    const isThrottle = isPlaying && (car.boosting || (inForward && !inBackward))
+    const isBraking = isPlaying && inBackward && !inForward
 
     if (!isPlaying) {
       const decel = (ROLL_DRAG + AIR_DRAG * car.speed * car.speed) * dt
@@ -301,7 +310,7 @@ export default function Car({
 
     // Smooth steering ramp-in / self-centering
     const targetSteer = isPlaying
-      ? (keys.left ? 1 : 0) - (keys.right ? 1 : 0)
+      ? (inLeft ? 1 : 0) - (inRight ? 1 : 0)
       : 0
     const steerRate = targetSteer !== 0 ? STEER_IN_RATE : STEER_RETURN_RATE
     steerRef.current +=
@@ -310,10 +319,10 @@ export default function Car({
       steerRef.current = 0
     }
 
-    // Arcade drift: hold Space while steering at speed -> sharper cornering + Nitro charge
+    // Arcade drift: hold Space (or Drift touch button) while steering at speed -> sharper cornering + Nitro charge
     const isDrifting =
       isPlaying &&
-      keys.drift &&
+      inDrift &&
       car.speed >= DRIFT_MIN_SPEED &&
       Math.abs(steerRef.current) > 0.15
     car.drifting = isDrifting
