@@ -1,0 +1,46 @@
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background-color: #9db7b5;
+  font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  color: #1a1715;
+  user-select: none;
+  -webkit-font-smoothing: antialiased;
+}
+
+.wr-btn {
+  transition: transform 90ms ease, box-shadow 90ms ease, background-color 120ms ease;
+}
+
+.wr-btn:hover:not(:disabled) {
+  transform: translate(-1px, -1px);
+  box-shadow: 4px 4px 0 #1a1715;
+}
+
+.wr-btn:active:not(:disabled) {
+  transform: translate(2px, 2px);
+  box-shadow: 1px 1px 0 #1a1715;
+}
+
+.wr-btn:focus-visible,
+.wr-input:focus-visible {
+  outline: 3px solid #0284c7;
+  outline-offset: 2px;
+}
+
+.wr-input {
+  transition: background-color 120ms ease, border-color 120ms ease;
+}
+
+.wr-input:focus {
+  background-color: #ffffff;
+}
