@@ -124,6 +124,7 @@ export default function App() {
   const nitroBarEl = useRef(null)
   const nitroLabelEl = useRef(null)
   const driftBadgeEl = useRef(null)
+  const offTrackEl = useRef(null)
 
   // Keep Web Audio mute state synced with store
   useEffect(() => {
@@ -191,6 +192,14 @@ export default function App() {
     }, 700)
     return () => window.clearTimeout(t)
   }, [countdownValue])
+
+  // Hide off-track banner whenever leaving active driving state
+  useEffect(() => {
+    if (gameState !== 'playing' && offTrackEl.current) {
+      offTrackEl.current.style.opacity = '0'
+      offTrackEl.current.style.visibility = 'hidden'
+    }
+  }, [gameState])
 
   // Global keyboard shortcuts (Esc/P Pause, M Mute, R Restart)
   useEffect(() => {
@@ -285,29 +294,59 @@ export default function App() {
           surfaceEl.current.style.color = '#15803D'
         }
       }
+      if (offTrackEl.current) {
+        const showOffTrack =
+          isOffRoad && useGameStore.getState().gameState === 'playing'
+        offTrackEl.current.style.opacity = showOffTrack ? '1' : '0'
+        offTrackEl.current.style.visibility = showOffTrack ? 'visible' : 'hidden'
+      }
       if (timeEl.current) {
         timeEl.current.textContent = `${elapsed.toFixed(2)} s`
       }
+      const isMobileNitro = nitroLabelEl.current?.dataset.mobile === 'true'
       if (nitroBarEl.current) {
         nitroBarEl.current.style.width = `${Math.round(nitro)}%`
-        nitroBarEl.current.style.background = boosting
-          ? '#0284C7'
-          : nitro >= 25
-            ? '#0EA5E9'
-            : '#78716C'
+        if (isMobileNitro) {
+          nitroBarEl.current.style.background = boosting
+            ? 'linear-gradient(90deg, #0284C7 0%, #38BDF8 100%)'
+            : nitro >= 25
+              ? 'linear-gradient(90deg, #0369A1 0%, #0EA5E9 100%)'
+              : 'rgba(148, 163, 184, 0.42)'
+        } else {
+          nitroBarEl.current.style.background = boosting
+            ? '#0284C7'
+            : nitro >= 25
+              ? '#0EA5E9'
+              : '#78716C'
+        }
       }
       if (nitroLabelEl.current) {
-        if (boosting) {
-          nitroLabelEl.current.textContent = `NITRO ACTIVE! (${Math.round(nitro)}%)`
+        const pctNitro = Math.round(nitro)
+        if (isMobileNitro) {
+          if (boosting) {
+            nitroLabelEl.current.textContent = `NITRO ACTIVE · ${pctNitro}%`
+            nitroLabelEl.current.style.color = '#FFFFFF'
+          } else if (drifting) {
+            nitroLabelEl.current.textContent = `DRIFT +NITRO · ${pctNitro}%`
+            nitroLabelEl.current.style.color = '#FDE68A'
+          } else if (nitro >= 25) {
+            nitroLabelEl.current.textContent = `NITRO READY · ${pctNitro}%`
+            nitroLabelEl.current.style.color = '#E0F2FE'
+          } else {
+            nitroLabelEl.current.textContent = `NITRO · ${pctNitro}%`
+            nitroLabelEl.current.style.color = 'rgba(241, 245, 249, 0.85)'
+          }
+        } else if (boosting) {
+          nitroLabelEl.current.textContent = `NITRO ACTIVE! (${pctNitro}%)`
           nitroLabelEl.current.style.color = '#0369A1'
         } else if (drifting) {
-          nitroLabelEl.current.textContent = `DRIFTING +NITRO (${Math.round(nitro)}%)`
+          nitroLabelEl.current.textContent = `DRIFTING +NITRO (${pctNitro}%)`
           nitroLabelEl.current.style.color = '#B45309'
         } else if (nitro >= 25) {
-          nitroLabelEl.current.textContent = `READY — SHIFT (${Math.round(nitro)}%)`
+          nitroLabelEl.current.textContent = `READY — SHIFT (${pctNitro}%)`
           nitroLabelEl.current.style.color = '#0284C7'
         } else {
-          nitroLabelEl.current.textContent = `COLLECT NITRO (${Math.round(nitro)}%)`
+          nitroLabelEl.current.textContent = `COLLECT NITRO (${pctNitro}%)`
           nitroLabelEl.current.style.color = '#4A433C'
         }
       }
@@ -324,7 +363,7 @@ export default function App() {
     gameState === 'paused'
 
   return (
-    <div style={{ position: 'relative', width: '100vw', height: '100vh' }}>
+    <div style={{ position: 'relative', width: '100%', height: '100%' }}>
       <Canvas shadows camera={{ fov: 60, near: 0.5, far: 700 }} dpr={[1, 2]}>
         <color attach="background" args={['#9DB7B5']} />
         <fog attach="fog" args={['#9DB7B5', 100, 420]} />
@@ -382,6 +421,7 @@ export default function App() {
           nitroBarEl={nitroBarEl}
           nitroLabelEl={nitroLabelEl}
           driftBadgeEl={driftBadgeEl}
+          offTrackEl={offTrackEl}
         />
       )}
 

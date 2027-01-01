@@ -11,7 +11,12 @@ const PAD = 16
  * Draws the closed-loop track once per seed and updates racer dots directly
  * on SVG circle refs via requestAnimationFrame (zero React re-renders).
  */
-export default function Minimap({ track, carRef, ghostPositionsRef }) {
+export default function Minimap({
+  track,
+  carRef,
+  ghostPositionsRef,
+  mobile = false,
+}) {
   const mode = useGameStore((s) => s.mode)
   const activeGhosts = useGameStore((s) => s.activeGhosts)
   const roomPlayers = useGameStore((s) => s.roomPlayers)
@@ -107,36 +112,58 @@ export default function Minimap({ track, carRef, ghostPositionsRef }) {
 
   return (
     <div
-      style={{
-        position: 'absolute',
-        top: 56,
-        right: 16,
-        width: SIZE,
-        height: SIZE,
-        borderRadius: 4,
-        background: COLORS.paperSoft,
-        border: `2px solid ${COLORS.ink}`,
-        boxShadow: `3px 3px 0 ${COLORS.ink}`,
-        pointerEvents: 'none',
-        zIndex: 10,
-        overflow: 'hidden',
-      }}
+      style={
+        mobile
+          ? {
+              position: 'relative',
+              width: 'clamp(72px, 18.5vmin, 96px)',
+              height: 'clamp(72px, 18.5vmin, 96px)',
+              flexShrink: 0,
+              borderRadius: 10,
+              background: 'rgba(26, 23, 21, 0.56)',
+              backdropFilter: 'blur(6px)',
+              WebkitBackdropFilter: 'blur(6px)',
+              border: '1.5px solid rgba(239, 232, 216, 0.42)',
+              boxShadow: '0 4px 14px rgba(0, 0, 0, 0.3)',
+              pointerEvents: 'none',
+              overflow: 'hidden',
+            }
+          : {
+              position: 'absolute',
+              top: 56,
+              right: 16,
+              width: SIZE,
+              height: SIZE,
+              borderRadius: 4,
+              background: COLORS.paperSoft,
+              border: `2px solid ${COLORS.ink}`,
+              boxShadow: `3px 3px 0 ${COLORS.ink}`,
+              pointerEvents: 'none',
+              zIndex: 10,
+              overflow: 'hidden',
+            }
+      }
     >
-      <svg width={SIZE} height={SIZE} viewBox={`0 0 ${SIZE} ${SIZE}`}>
+      <svg
+        width="100%"
+        height="100%"
+        viewBox={`0 0 ${SIZE} ${SIZE}`}
+        style={{ display: 'block' }}
+      >
         {/* Track outer casing */}
         <polygon
           points={mapData.polygonPoints}
           fill="none"
-          stroke={COLORS.ink}
-          strokeWidth="8"
+          stroke={mobile ? 'rgba(12, 10, 9, 0.85)' : COLORS.ink}
+          strokeWidth={mobile ? '10' : '8'}
           strokeLinejoin="round"
         />
         {/* Track road line */}
         <polygon
           points={mapData.polygonPoints}
           fill="none"
-          stroke="#C2B5A3"
-          strokeWidth="4"
+          stroke={mobile ? '#EFE8D8' : '#C2B5A3'}
+          strokeWidth={mobile ? '5.2' : '4'}
           strokeLinejoin="round"
         />
         {/* Start / Finish line tick */}
@@ -145,8 +172,8 @@ export default function Minimap({ track, carRef, ghostPositionsRef }) {
           y1={mapData.sLeft.sy}
           x2={mapData.sRight.sx}
           y2={mapData.sRight.sy}
-          stroke={COLORS.rust}
-          strokeWidth="3.5"
+          stroke={mobile ? '#F97316' : COLORS.rust}
+          strokeWidth={mobile ? '4.5' : '3.5'}
           strokeLinecap="round"
         />
 
@@ -160,7 +187,7 @@ export default function Minimap({ track, carRef, ghostPositionsRef }) {
               }}
               cx={SIZE / 2}
               cy={SIZE / 2}
-              r="4.2"
+              r={mobile ? '5.2' : '4.2'}
               fill={g.bodyColor}
               stroke="#1c1917"
               strokeWidth="1.2"
@@ -173,7 +200,7 @@ export default function Minimap({ track, carRef, ghostPositionsRef }) {
             ref={oppDotRef}
             cx={SIZE / 2}
             cy={SIZE / 2}
-            r="4.6"
+            r={mobile ? '5.8' : '4.6'}
             fill="#3B82F6"
             stroke="#F8FAFC"
             strokeWidth="1.3"
@@ -185,7 +212,7 @@ export default function Minimap({ track, carRef, ghostPositionsRef }) {
           ref={playerDotRef}
           cx={SIZE / 2}
           cy={SIZE / 2}
-          r="5.2"
+          r={mobile ? '6.5' : '5.2'}
           fill="#F97316"
           stroke="#FFFFFF"
           strokeWidth="1.5"

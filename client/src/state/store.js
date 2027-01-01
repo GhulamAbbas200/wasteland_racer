@@ -37,13 +37,15 @@ export function getBestKey(seed, laps) {
 
 export const useGameStore = create((set, get) => ({
   gameState: initialInvite ? 'lobby' : 'menu', // 'menu' | 'lobby' | 'countdown' | 'playing' | 'paused' | 'results'
+  menuTab: 'home', // 'home' | 'singleplayer' | 'options'
   mode: initialInvite ? 'multiplayer' : 'solo', // 'solo' | 'multiplayer'
   soloMode: 'ghosts', // 'ghosts' | 'timetrial'
   seed: 'WASTELAND-1',
   laps: 2,
   playerName: initialPrefs.playerName || 'Drifter',
   muted: Boolean(initialPrefs.muted),
-  showHelp: false,
+  tutorialSeen: Boolean(initialPrefs.tutorialSeen),
+  showHelp: !initialInvite && !initialPrefs.tutorialSeen,
   countdownValue: null,
   runId: 0,
   lastFinishTime: null,
@@ -71,6 +73,8 @@ export const useGameStore = create((set, get) => ({
 
   setSoloMode: (soloMode) => set({ soloMode }),
 
+  setMenuTab: (menuTab) => set({ menuTab }),
+
   setActiveGhosts: (activeGhosts) => set({ activeGhosts }),
 
   setSeed: (rawSeed) => {
@@ -86,13 +90,21 @@ export const useGameStore = create((set, get) => ({
   setPlayerName: (rawName) => {
     const clean = String(rawName || '').trim().slice(0, 16) || 'Drifter'
     set({ playerName: clean })
-    saveJson(PREFS_KEY, { playerName: clean, muted: get().muted })
+    saveJson(PREFS_KEY, {
+      playerName: clean,
+      muted: get().muted,
+      tutorialSeen: get().tutorialSeen,
+    })
   },
 
   toggleMute: () => {
     const nextMuted = !get().muted
     set({ muted: nextMuted })
-    saveJson(PREFS_KEY, { playerName: get().playerName, muted: nextMuted })
+    saveJson(PREFS_KEY, {
+      playerName: get().playerName,
+      muted: nextMuted,
+      tutorialSeen: get().tutorialSeen,
+    })
   },
 
   resetSettings: () => {
@@ -108,13 +120,25 @@ export const useGameStore = create((set, get) => ({
       seed: 'WASTELAND-1',
       laps: 2,
       muted: false,
+      tutorialSeen: false,
       soloMode: 'ghosts',
       bestTimes: {},
       pbGhosts: {},
     })
   },
 
-  setShowHelp: (showHelp) => set({ showHelp }),
+  setShowHelp: (showHelp) => {
+    if (!showHelp && !get().tutorialSeen) {
+      set({ showHelp: false, tutorialSeen: true })
+      saveJson(PREFS_KEY, {
+        playerName: get().playerName,
+        muted: get().muted,
+        tutorialSeen: true,
+      })
+      return
+    }
+    set({ showHelp })
+  },
 
   setCountdownValue: (countdownValue) => set({ countdownValue }),
 
@@ -273,15 +297,23 @@ export const useGameStore = create((set, get) => ({
     })
   },
 
-  returnToMenu: () => {
+  returnToMenu: (targetTab = 'home') => {
     if (typeof window !== 'undefined' && window.location.search.includes('room=')) {
       const url = new URL(window.location.href)
       url.searchParams.delete('room')
       window.history.replaceState({}, '', url.toString())
     }
+    const nextTab =
+      typeof targetTab === 'string' &&
+      (targetTab === 'home' ||
+        targetTab === 'singleplayer' ||
+        targetTab === 'options')
+        ? targetTab
+        : 'home'
     set((state) => ({
       mode: 'solo',
       gameState: 'menu',
+      menuTab: nextTab,
       countdownValue: null,
       showHelp: false,
       lastFinishTime: null,

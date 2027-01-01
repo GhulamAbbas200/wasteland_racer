@@ -2,7 +2,7 @@ import { sound } from '../audio/sound'
 import { leaveRoom } from '../net/socket'
 import { getBestKey, useGameStore } from '../state/store'
 import {
-  COLORS,
+  THEME,
   cardStyle,
   overlayBackdrop,
   primaryBtn,
@@ -99,13 +99,19 @@ export default function Results() {
 
   return (
     <div style={overlayBackdrop}>
-      <div style={{ ...cardStyle, maxWidth: 440, textAlign: 'center' }}>
+      <div
+        style={{
+          ...cardStyle,
+          maxWidth: 'min(92vw, 590px)',
+          textAlign: 'center',
+        }}
+      >
         <div
           style={{
-            fontSize: 11,
-            fontWeight: 800,
+            fontSize: 12.5,
+            fontWeight: 900,
             letterSpacing: 2.2,
-            color: COLORS.rust,
+            color: playerRank === 1 ? THEME.amberSoft : THEME.rustBright,
             textTransform: 'uppercase',
           }}
         >
@@ -113,24 +119,32 @@ export default function Results() {
             ? `Finished ${formatOrdinal(playerRank)} of ${standings.length}`
             : 'Finish Line Reached'}
         </div>
-        <h2 style={{ margin: '4px 0 4px', fontSize: 28, fontWeight: 900, letterSpacing: 1 }}>
+        <h2
+          style={{
+            margin: '4px 0 6px',
+            fontSize: 34,
+            fontWeight: 900,
+            letterSpacing: 1.2,
+          }}
+        >
           RACE COMPLETE
         </h2>
-        <div style={{ fontSize: 13, color: COLORS.inkMuted, marginBottom: 15 }}>
-          Driver: <strong>{playerName}</strong> · Track: <strong>{seed}</strong>{' '}
-          ({laps} {laps === 1 ? 'Lap' : 'Laps'})
+        <div style={{ fontSize: 14.5, color: THEME.textMuted, marginBottom: 18 }}>
+          Driver: <strong style={{ color: THEME.text }}>{playerName}</strong> ·
+          Track: <strong style={{ color: THEME.sand }}>{seed}</strong> ({laps}{' '}
+          {laps === 1 ? 'Lap' : 'Laps'})
         </div>
 
         {opponentLeftNotice && (
           <div
             style={{
-              marginBottom: 12,
-              padding: '8px 10px',
-              borderRadius: 3,
-              background: '#FEF3C7',
-              border: `2px solid ${COLORS.ink}`,
-              color: COLORS.ink,
-              fontSize: 12,
+              marginBottom: 15,
+              padding: '10px 13px',
+              borderRadius: 5,
+              background: 'rgba(245, 158, 11, 0.16)',
+              border: `1.5px solid ${THEME.amber}`,
+              color: THEME.amberSoft,
+              fontSize: 13.5,
               fontWeight: 700,
             }}
           >
@@ -138,25 +152,33 @@ export default function Results() {
           </div>
         )}
 
+        {/* Final Time Telemetry Box */}
         <div
           style={{
-            padding: '14px 14px',
-            borderRadius: 3,
-            background: COLORS.white,
-            border: `2px solid ${COLORS.ink}`,
-            marginBottom: 14,
+            padding: '18px 18px',
+            borderRadius: 6,
+            background: THEME.surfaceInset,
+            border: `1.5px solid ${THEME.borderStrong}`,
+            marginBottom: 18,
           }}
         >
-          <div style={{ fontSize: 11, fontWeight: 800, color: COLORS.inkMuted, letterSpacing: 1.2 }}>
+          <div
+            style={{
+              fontSize: 12,
+              fontWeight: 800,
+              color: THEME.sand,
+              letterSpacing: 1.6,
+            }}
+          >
             FINAL TIME
           </div>
           <div
             style={{
-              fontSize: 38,
+              fontSize: 48,
               fontWeight: 900,
               fontFamily: 'ui-monospace, Consolas, monospace',
-              margin: '4px 0',
-              color: COLORS.ink,
+              margin: '6px 0',
+              color: '#FFFFFF',
             }}
           >
             {lastFinishTime !== null ? `${lastFinishTime.toFixed(2)} s` : '--'}
@@ -165,35 +187,37 @@ export default function Results() {
             <div
               style={{
                 display: 'inline-block',
-                padding: '3px 10px',
-                borderRadius: 2,
-                background: COLORS.espresso,
-                color: COLORS.paper,
-                fontSize: 11,
-                fontWeight: 800,
-                letterSpacing: 1,
-                marginBottom: 6,
+                padding: '5px 14px',
+                borderRadius: 4,
+                background: 'rgba(14, 165, 233, 0.24)',
+                border: `1.5px solid ${THEME.nitroBright}`,
+                color: '#BAE6FD',
+                fontSize: 12.5,
+                fontWeight: 900,
+                letterSpacing: 1.2,
+                marginBottom: 8,
               }}
             >
-              NEW PERSONAL BEST!
+              ★ NEW PERSONAL BEST!
             </div>
           )}
           {bestForSeed !== undefined && (
-            <div style={{ fontSize: 12.5, color: COLORS.inkMuted }}>
+            <div style={{ fontSize: 14, color: THEME.textMuted }}>
               Personal Best ({seed}, {laps}L):{' '}
-              <strong style={{ color: COLORS.ink }}>
+              <strong style={{ color: THEME.text }}>
                 {bestForSeed.toFixed(2)} s
               </strong>
             </div>
           )}
         </div>
 
+        {/* Podium / 1v1 Standings Table */}
         {standings.length > 0 && (
           <div
             style={{
-              marginBottom: 16,
-              borderRadius: 3,
-              border: `2px solid ${COLORS.ink}`,
+              marginBottom: 20,
+              borderRadius: 6,
+              border: `1.5px solid ${THEME.borderStrong}`,
               overflow: 'hidden',
               textAlign: 'left',
             }}
@@ -204,25 +228,36 @@ export default function Results() {
                 style={{
                   display: 'flex',
                   justifyContent: 'space-between',
-                  padding: '8px 12px',
-                  fontSize: 13,
-                  borderTop: idx > 0 ? `1.5px solid ${COLORS.ink}` : 'none',
+                  alignItems: 'center',
+                  padding: '12px 16px',
+                  fontSize: 15,
+                  borderTop: idx > 0 ? `1px solid ${THEME.border}` : 'none',
                   background: row.isPlayer
-                    ? COLORS.espresso
+                    ? 'linear-gradient(90deg, rgba(234, 88, 12, 0.34) 0%, rgba(139, 49, 18, 0.22) 100%)'
                     : idx % 2 === 0
-                      ? COLORS.white
-                      : COLORS.paperDark,
-                  color: row.isPlayer ? COLORS.paper : COLORS.ink,
+                      ? THEME.surfaceInset
+                      : THEME.surfaceElevated,
+                  color: row.isPlayer ? '#FFFFFF' : THEME.text,
                   fontWeight: row.isPlayer ? 800 : 600,
                 }}
               >
                 <span>
-                  <strong style={{ marginRight: 8 }}>
+                  <strong
+                    style={{
+                      marginRight: 10,
+                      color: idx === 0 ? THEME.amberSoft : THEME.sand,
+                    }}
+                  >
                     {formatOrdinal(idx + 1)}
                   </strong>
                   {row.name}
                 </span>
-                <span style={{ fontFamily: 'ui-monospace, Consolas, monospace' }}>
+                <span
+                  style={{
+                    fontFamily: 'ui-monospace, Consolas, monospace',
+                    color: row.finished ? '#FFFFFF' : THEME.textMuted,
+                  }}
+                >
                   {row.finished && row.time !== null
                     ? `${row.time.toFixed(2)} s`
                     : 'Racing...'}
@@ -232,7 +267,7 @@ export default function Results() {
           </div>
         )}
 
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
           {mode === 'multiplayer' ? (
             <button
               type="button"
@@ -272,7 +307,7 @@ export default function Results() {
             className="wr-btn"
             onClick={() => {
               if (mode === 'multiplayer') leaveRoom()
-              returnToMenu()
+              returnToMenu('home')
             }}
             style={whiteBtn}
           >

@@ -1,9 +1,9 @@
 import { useState } from 'react'
+import { sound } from '../audio/sound'
 import { leaveRoom } from '../net/socket'
 import { useGameStore } from '../state/store'
-import { sound } from '../audio/sound'
 import {
-  COLORS,
+  THEME,
   cardStyle,
   dangerBtn,
   overlayBackdrop,
@@ -25,32 +25,52 @@ export default function Pause() {
 
   return (
     <div style={overlayBackdrop}>
-      <div style={{ ...cardStyle, maxWidth: 380, textAlign: 'center' }}>
-        <h2 style={{ margin: '0 0 6px', fontSize: 26, fontWeight: 900, letterSpacing: 1 }}>
+      <div style={{ ...cardStyle, maxWidth: 'min(92vw, 500px)', textAlign: 'center' }}>
+        <div
+          style={{
+            fontSize: 12,
+            fontWeight: 800,
+            letterSpacing: 2.2,
+            color: THEME.rustBright,
+            textTransform: 'uppercase',
+          }}
+        >
+          Race Menu
+        </div>
+        <h2
+          style={{
+            margin: '4px 0 10px',
+            fontSize: 32,
+            fontWeight: 900,
+            letterSpacing: 1.4,
+          }}
+        >
           PAUSED
         </h2>
+
         {mode === 'multiplayer' ? (
           <div
             style={{
-              margin: '0 0 16px',
-              padding: '8px 10px',
-              borderRadius: 3,
-              background: '#FEF3C7',
-              border: `2px solid ${COLORS.ink}`,
-              color: COLORS.ink,
-              fontSize: 12.5,
+              margin: '0 0 20px',
+              padding: '11px 14px',
+              borderRadius: 5,
+              background: 'rgba(245, 158, 11, 0.16)',
+              border: `1.5px solid ${THEME.amber}`,
+              color: THEME.amberSoft,
+              fontSize: 14,
               fontWeight: 700,
             }}
           >
             Online race continues while paused.
           </div>
         ) : (
-          <div style={{ fontSize: 13, color: COLORS.inkMuted, marginBottom: 16 }}>
-            Press <strong>Esc</strong> or click Resume to continue.
+          <div style={{ fontSize: 14.5, color: THEME.textMuted, marginBottom: 20 }}>
+            Press <strong style={{ color: THEME.text }}>Esc</strong> or tap Resume
+            to continue racing.
           </div>
         )}
 
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
           <button
             type="button"
             className="wr-btn"
@@ -74,7 +94,7 @@ export default function Pause() {
             </button>
           )}
 
-          <div style={{ display: 'flex', gap: 10 }}>
+          <div style={{ display: 'flex', gap: 12 }}>
             <button
               type="button"
               className="wr-btn"
@@ -82,7 +102,7 @@ export default function Pause() {
                 sound.unlock()
                 toggleMute()
               }}
-              style={{ ...secondaryBtn, flex: 1 }}
+              style={{ ...secondaryBtn, flex: 1, padding: '12px 14px' }}
             >
               Audio: {muted ? 'Muted' : 'On'}
             </button>
@@ -91,9 +111,9 @@ export default function Pause() {
               type="button"
               className="wr-btn"
               onClick={() => setShowHelp(true)}
-              style={{ ...secondaryBtn, flex: 1 }}
+              style={{ ...secondaryBtn, flex: 1, padding: '12px 14px' }}
             >
-              How to Play
+              Tutorial
             </button>
           </div>
 
@@ -109,21 +129,28 @@ export default function Pause() {
           ) : (
             <div
               style={{
-                padding: '10px 12px',
-                borderRadius: 3,
-                background: '#FEE2E2',
-                border: `2px solid ${COLORS.danger}`,
+                padding: '14px 16px',
+                borderRadius: 5,
+                background: 'rgba(220, 38, 38, 0.15)',
+                border: `1.5px solid ${THEME.danger}`,
               }}
             >
-              <div style={{ fontSize: 13, fontWeight: 700, marginBottom: 8, color: COLORS.danger }}>
-                Abandon this race and return to menu?
+              <div
+                style={{
+                  fontSize: 14,
+                  fontWeight: 700,
+                  marginBottom: 11,
+                  color: THEME.dangerSoft,
+                }}
+              >
+                Abandon this race and return to Home?
               </div>
-              <div style={{ display: 'flex', gap: 8 }}>
+              <div style={{ display: 'flex', gap: 10 }}>
                 <button
                   type="button"
                   className="wr-btn"
                   onClick={() => setConfirmQuit(false)}
-                  style={{ ...secondaryBtn, flex: 1, padding: '8px 10px' }}
+                  style={{ ...secondaryBtn, flex: 1 }}
                 >
                   Cancel
                 </button>
@@ -132,9 +159,9 @@ export default function Pause() {
                   className="wr-btn"
                   onClick={() => {
                     if (mode === 'multiplayer') leaveRoom()
-                    returnToMenu()
+                    returnToMenu('home')
                   }}
-                  style={{ ...dangerBtn, flex: 1, padding: '8px 10px' }}
+                  style={{ ...dangerBtn, flex: 1 }}
                 >
                   Confirm Quit
                 </button>

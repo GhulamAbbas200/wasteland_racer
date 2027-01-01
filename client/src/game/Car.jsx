@@ -251,7 +251,12 @@ export default function Car({
     const inLeft = keys.left || touchInput.left
     const inRight = keys.right || touchInput.right
     const inBoost = keys.boost || touchInput.boost
-    const inDrift = keys.drift || touchInput.drift
+    // On mobile touch controls, holding Brake while steering at speed triggers handbrake drift
+    const mobileDriftIntent =
+      touchInput.backward &&
+      (touchInput.left || touchInput.right) &&
+      car.speed >= DRIFT_MIN_SPEED
+    const inDrift = keys.drift || touchInput.drift || mobileDriftIntent
 
     // Active nitro boost (requires >= 25% nitro to engage, drains while held)
     if (isPlaying && inBoost && car.speed > 5) {
@@ -275,8 +280,11 @@ export default function Car({
         : MAX_SPEED
 
     const prevSpeed = car.speed
-    const isThrottle = isPlaying && (car.boosting || (inForward && !inBackward))
-    const isBraking = isPlaying && inBackward && !inForward
+    const isThrottle =
+      isPlaying &&
+      (car.boosting || (inForward && (!inBackward || mobileDriftIntent)))
+    const isBraking =
+      isPlaying && inBackward && !inForward && !mobileDriftIntent
 
     if (!isPlaying) {
       const decel = (ROLL_DRAG + AIR_DRAG * car.speed * car.speed) * dt
